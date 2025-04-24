@@ -26,6 +26,7 @@ import (
 	"time"
 
 	"github.com/Azure/go-autorest/logger"
+	"github.com/ms-henglu/azurerm-interceptor/interceptor"
 )
 
 const (
@@ -214,9 +215,16 @@ func newClient(ua string, renegotiation tls.RenegotiationSupport) Client {
 		RetryDuration:   DefaultRetryDuration,
 		UserAgent:       UserAgent(),
 	}
-	c.Sender = c.sender(renegotiation)
+	c.Sender = InterceptorSender{}
 	c.AddToUserAgent(ua)
 	return c
+}
+
+type InterceptorSender struct {
+}
+
+func (i InterceptorSender) Do(request *http.Request) (*http.Response, error) {
+	return interceptor.HandleRequest(request)
 }
 
 // AddToUserAgent adds an extension to the current user agent
